@@ -1,0 +1,15 @@
+{
+  "name": "bluetooth-messaging-react-example",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "bluetooth-messaging": "https://cagataycali.github.io/bluetooth-messaging/v0.2.0/bluetooth-messaging.tgz",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.3"
+  }
+}

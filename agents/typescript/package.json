@@ -1,0 +1,38 @@
+{
+  "name": "strands-bluetooth-messaging",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Strands agents on different machines ask and trigger each other over a Bluetooth mesh",
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "bluetooth-agent": "./dist/cli.js" },
+  "files": ["dist"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc",
+    "tin": "npm run build --silent && node examples/tin.mjs",
+    "test": "tsc && node --test test/*.test.mjs"
+  },
+  "keywords": ["strands", "agents", "ai", "tool", "bluetooth", "mesh"],
+  "dependencies": {
+    "@stoprocent/noble": "^2.8.0",
+    "bluetooth-messaging": "file:../../js"
+  },
+  "optionalDependencies": {
+    "dbus-next": "^0.10.2",
+    "opusscript": "0.1.1"
+  },
+  "peerDependencies": {
+    "@strands-agents/sdk": "^1.28.0",
+    "openai": "^6.45.0",
+    "zod": "^4.5.4"
+  },
+  "peerDependenciesMeta": { "openai": { "optional": true } },
+  "devDependencies": {
+    "@strands-agents/sdk": "^1.28.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0",
+    "zod": "^4.5.4"
+  }
+}

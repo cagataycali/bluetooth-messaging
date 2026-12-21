@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run from any directory, with an editable checkout and no global package installs.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+uv_bin=${BTM_UV:-$(command -v uv || true)}
+if [ -n "$uv_bin" ]; then
+    # Desktop MCP clients often have a smaller PATH than the interactive shell.
+    export BTM_LAUNCHER="$root/btm" BTM_UV="$uv_bin"
+    exec "$uv_bin" run --quiet --isolated --no-project --python '>=3.10' \
+        --with-editable "$root/python[mcp]" python -m bluetooth_messaging "$@"
+fi
+if [ -x "$root/.venv/bin/bluetooth-messaging" ]; then
+    exec "$root/.venv/bin/bluetooth-messaging" "$@"
+fi
+echo "Install uv or run these commands from the repository:" >&2
+echo "  python3 -m venv .venv" >&2
+echo "  .venv/bin/python -m pip install -e './python[mcp]'" >&2
+exit 1

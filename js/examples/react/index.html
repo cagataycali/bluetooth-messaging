@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="description" content="A small chat over Bluetooth with React, without a build step.">
+<link rel="icon" href="data:,">
+<title>Message people nearby: the React example</title>
+<link rel="stylesheet" href="../style.css">
+<!-- React 19.3.1 from a public CDN, so that this page needs no build step. For your own site, replace ../../ by
+     https://cagataycali.github.io/bluetooth-messaging/v0.2.0/ -->
+<script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@19.3.1",
+      "react-dom/client": "https://esm.sh/react-dom@19.3.1/client?external=react",
+      "bluetooth-messaging": "../../btm.mjs",
+      "bluetooth-messaging/react": "../../react.mjs"
+    }
+  }
+</script>
+<div id="root"></div>
+<script type="module" src="app.js"></script>

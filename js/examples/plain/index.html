@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="description" content="A small chat over Bluetooth in one web page, without a framework or a build step.">
+<link rel="icon" href="data:,">
+<title>Message people nearby: the plain example</title>
+<link rel="stylesheet" href="../style.css">
+
+<main class="app" id="app">
+  <header>
+    <h1>Message people nearby</h1>
+    <p class="lead">No internet and no server. Every device passes messages on for the others.</p>
+    <label class="name">Your name <input id="name" value="Web visitor" maxlength="32" autocomplete="nickname"></label>
+    <div class="buttons" id="buttons">
+      <button id="connect">Connect to a device</button>
+      <button id="simulate" class="quiet">Try without Bluetooth</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="links"><button id="show-code">Show the code</button> <a href="../../">About the project</a></div>
+  </header>
+  <fieldset class="people" id="people"><legend>Send to</legend></fieldset>
+  <section class="chat" aria-label="Messages">
+    <ul class="log" id="log" aria-live="polite"></ul>
+    <section class="hint" id="hint"></section>
+    <form class="write" id="write">
+      <label class="attach">File <input type="file" id="file" disabled></label>
+      <input id="text" required maxlength="320" autocomplete="off" aria-label="Message" placeholder="Message to everyone">
+      <button>Send</button>
+    </form>
+  </section>
+</main>
+<dialog id="code"><form method="dialog">The whole program <button class="quiet">Close</button></form><pre></pre></dialog>
+
+<!-- For your own site: https://cagataycali.github.io/bluetooth-messaging/v0.2.0/btm.js -->
+<script src="../../btm.js"></script>
+<script>
+const { Messenger, SimulatedTransport, WebBluetoothTransport, parsePlace } = BluetoothMessaging;
+const $ = (id) => document.getElementById(id);
+const make = (tag, props, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const say = (text) => ($("status").textContent = text);
+const nameOf = (id) => mesh.peer(id)?.name ?? "Someone";
+let mesh, to = ""; // to: the ID of the chosen person, or "" for everyone
+const sent = new Map(), published = new Map(); // number of a message or publication -> the element that shows its state
+const talked = new Set(), values = new Map(); // with whom something was said already; the last value of each sensor
+
+// ---- Start. The transport decides: real Bluetooth, or simulated people ----
+async function start(transport) {
+  await mesh?.close();
+  mesh = await Messenger.create({ name: $("name").value, transport });
+  $("buttons").hidden = transport instanceof SimulatedTransport;
+  const on = (type, act) => mesh.addEventListener(type, (event) => act(event.detail));
+  for (const type of ["peerUp", "peerUpdated", "peerDown"]) on(type, showPeople);
+  on("message", (m) => show(nameOf(m.from), m, m.from));
+  on("published", (m) => {
+    if (m.topic === "chat/public") return show(`${m.name || "Someone"} to everyone`, m, "");
+    values.set(m.from, `${m.topic}: ${m.text}`);
+    showHint();
+  });
+  on("sending", (e) => (sent.get(e.transfer).textContent = `Sending ${Math.round((e.bytes / e.size) * 100)}%`));
+  on("passedOn", (e) => showPassed(published.get(e.publication), e.passedTo));
+  on("otherVersion", (e) => say(e.newer ? "A device nearby is newer. Reload this page." : "A device nearby needs an update."));
+  mesh.subscribe("chat/public"); // the public room of the apps
+  mesh.subscribe("sensors/**"); // and whatever sensors measure
+  await mesh.start();
+}
+$("connect").onclick = () => attempt(async () => {
+  if (!(mesh?.transport instanceof WebBluetoothTransport)) await start(new WebBluetoothTransport());
+  if (await mesh.connect()) say("Connected."); // the browser shows its list of devices
+});
+$("simulate").onclick = () => attempt(async () => {
+  await start(new SimulatedTransport());
+  say("Simulated people. Reload the page for Bluetooth.");
+});
+$("name").onchange = () => mesh?.rename($("name").value);
+
+// ---- Send: to one person, or to everyone ----
+$("write").onsubmit = (event) => {
+  event.preventDefault();
+  attempt(() => send($("text").value));
+  $("text").value = "";
+};
+$("file").onchange = () => {
+  for (const file of $("file").files) attempt(() => send(file));
+  $("file").value = ""; // so that the same file can be chosen again
+};
+
+async function send(content) {
+  const isFile = content instanceof File, shown = isFile ? { blob: content, name: content.name } : { text: content };
+  if (to) {
+    const state = show(`You to ${nameOf(to)}`, shown, to, true);
+    state.textContent = "Sending";
+    const { transfer, delivered } = mesh.post(to, content);
+    sent.set(transfer, state);
+    await delivered.then(() => (state.textContent = "Delivered"), (e) => (state.textContent = e.message));
+  } else {
+    const { publication, passedTo } = mesh.publish("chat/public", content), state = show("You to everyone", shown, "", true);
+    published.set(publication, state);
+    showPassed(state, passedTo);
+  }
+}
+const showPassed = (state, n) => (state.textContent = n ? `Passed to ${n} device${n > 1 ? "s" : ""}` : "Nobody in range yet");
+const attempt = (act) => act().catch((e) => say(e.message));
+
+// ---- Show people and messages ----
+const way = (hops) => { const e = make("span", { className: "way" }); e.style.setProperty("--hops", hops); return e; };
+function showPeople() {
+  if (to && !mesh.peer(to)) choose("");
+  const choice = (id, name, ...where) => make("label", {},
+    make("input", { type: "radio", name: "to", checked: id === to, onchange: () => choose(id) }), name, make("small", {}, ...where));
+  const distance = (hops) => (hops === 0 ? "Nearby" : hops === 1 ? "Via 1 device" : `Via ${hops} devices`);
+  const people = mesh.peers.sort((a, b) => a.hops - b.hops).map((p) => choice(p.id, p.name || "Someone", way(p.hops), distance(p.hops)));
+  const focused = $("people").contains(document.activeElement);
+  $("people").replaceChildren(choice("", "Everyone", "Public room"), ...people);
+  if (focused) $("people").querySelector(":checked").focus();
+  $("app").classList.add("on");
+  showHint();
+}
+function choose(id) {
+  to = id;
+  $("people").querySelector(":checked")?.parentNode.scrollIntoView({ block: "nearest", inline: "center" }); // on a phone
+  $("file").disabled = !to; // the public room is for short texts
+  $("text").placeholder = to ? `Message to ${nameOf(to)}` : "Message to everyone";
+  showHint();
+}
+/** What to do while nothing was said yet: to everyone, to a sensor or to a person. */
+function showHint() {
+  const person = mesh.peer(to), name = nameOf(to);
+  const [title, text, ...ideas] =
+    !person ? ["Say hello to everyone nearby", "Everybody in the mesh can read it.", "Hello everyone", "Is everybody all right?"]
+    : person.sensor ? [`${name} measures`, `It sends its values to everyone. It usually does not answer.\n${values.get(to) ?? "No value has arrived yet."}`]
+    : [`Write to ${name}`, wayTo(person), `Hello ${name}`, "Where are you?"];
+  $("hint").hidden = talked.has(to);
+  if ($("hint").textContent === [title, text, ...ideas].join("")) return; // nothing new
+  const suggest = (idea) => make("button", { className: "quiet", onclick: () => { $("text").value = idea; $("text").focus(); } }, idea);
+  $("hint").replaceChildren(...(person ? [way(person.hops + 1)] : []), make("h2", {}, title), make("p", {}, text), ...ideas.map(suggest));
+}
+function wayTo({ id, hops }) {
+  if (hops === 0) return "Your devices are connected directly. Nobody else can read it.";
+  const between = mesh.peers.filter((p) => p.hops === 0 && mesh.neighbors(id).includes(p.id));
+  if (hops > 1) return `${hops} devices pass it on, and cannot read it.`;
+  return `${between.length === 1 ? `${nameOf(between[0].id)}'s device` : "Another device"} passes it on, and cannot read it.`;
+}
+/** Always textContent, never innerHTML: other people write these texts. Returns the element for the state. */
+function show(who, { text, blob, name }, chat, isMine = false) {
+  const p = make("p"), place = parsePlace(text), url = blob && URL.createObjectURL(blob);
+  if (place) { // nothing is loaded from the map until somebody opens the link
+    const { label, latitude, longitude } = place, at = `${latitude}/${longitude}`;
+    p.append(`${label || "A place"} `, make("a", { href: `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${at}` }, "Open the map"));
+  } else if (blob?.type.startsWith("image/")) p.append(make("img", { src: url, alt: name, onload: () => line.scrollIntoView({ block: "end" }) }));
+  else if (blob) p.append(make("a", { href: url, download: name }, name || "File"));
+  else p.textContent = text;
+  const state = make("small"), line = make("li", { className: isMine ? "mine" : "" }, make("small", {}, who), p, state);
+  $("log").append(line);
+  talked.add(chat);
+  showHint();
+  line.scrollIntoView({ block: "end" });
+  return state;
+}
+
+// ---- The page itself ----
+const { supported, message } = WebBluetoothTransport.support();
+$("connect").disabled = !supported;
+say(supported ? "Connect to a device nearby that runs the Mesh app or this library. Nobody around? Three simulated people will answer you." : message);
+$("show-code").onclick = () => { $("code").showModal(); $("code").querySelector("pre").textContent = document.scripts[1].textContent.trim(); };
+</script>

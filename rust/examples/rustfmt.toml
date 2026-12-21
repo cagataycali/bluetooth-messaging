@@ -1,0 +1,3 @@
+# These lines stand in README.md too, and wider ones would be cut off on the website.
+max_width = 64
+use_small_heuristics = "Max"

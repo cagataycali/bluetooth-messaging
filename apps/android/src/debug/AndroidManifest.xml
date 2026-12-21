@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- adb shell am start -n technology.tiny.mesh/.DemoActivity -->
+        <activity android:name=".DemoActivity" android:process=":demo" android:exported="true" android:launchMode="singleTask"
+            android:taskAffinity="technology.tiny.mesh.demo" android:label="Mesh demo"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

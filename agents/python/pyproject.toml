@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "strands-bluetooth-messaging"
+version = "0.2.0"
+description = "Strands agents on different machines ask and trigger each other over a Bluetooth mesh"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["strands", "agents", "ai", "tool", "bluetooth", "mesh"]
+dependencies = [
+  "bluetooth-messaging>=0.2",
+  "strands-agents>=1.60",
+]
+
+[project.optional-dependencies]
+ollama = ["strands-agents[ollama]"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+bluetooth-agent = "strands_bluetooth_messaging.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/strands_bluetooth_messaging"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

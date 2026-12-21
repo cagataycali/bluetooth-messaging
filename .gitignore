@@ -1,0 +1,31 @@
+# Build output
+build/
+*.o
+*.so
+*.dylib
+.build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+.cxx/
+.externalNativeBuild/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+/python/dist/
+.venv/
+venv/
+node_modules/
+.DS_Store
+
+# Local configuration and signing material
+.env
+.env.*
+!.env.example
+signing.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision

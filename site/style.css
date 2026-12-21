@@ -1,0 +1,103 @@
+/* Shared type, surfaces and controls. The animations always use the night palette. */
+@font-face { font-family: "DM Sans"; src: url(fonts/dm-sans.woff2) format("woff2"); font-weight: 100 1000; font-display: swap }
+@font-face { font-family: "Atkinson Next"; src: url(fonts/atkinson-next.woff2) format("woff2"); font-weight: 200 800; font-display: swap }
+@font-face { font-family: "Atkinson Mono"; src: url(fonts/atkinson-mono.woff2) format("woff2"); font-weight: 200 800; font-display: swap }
+:root {
+  color-scheme: light;
+  --paper: #fffcf6; --sheet: #f6f1e8; --ink: #102739; --soft: #465763; --rule: #dfded5; --edge: #c5c8c2;
+  --orange: #f9511e; --rust: #b63810;
+  --teal: #185b75; --teal-deep: #ac3510; --on-teal: #fff; --wash: rgb(20 46 69 / .06);
+  --note: #ffc652; --note-ink: #221803; --alarm: #b02e24; --warn: #8a5a00;
+  --code: #f0f5f5; --code-ink: #14292e; --c-comment: #51686e; --c-string: #8a4b00; --c-key: #0b6a72; --c-name: #3c4fa0;
+  --font: "DM Sans", "Atkinson Next", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --mono: "Atkinson Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --wide: 78rem; --side: clamp(1.25rem, 6.4vw, 7rem);
+}
+.night {
+  color-scheme: dark;
+  --paper: #0d2231; --sheet: #0a1116; --ink: #eef5f4; --soft: #9db0b5; --rule: #17242a; --edge: #2a3c43;
+  --teal: #5fd0cf; --teal-deep: #94e6e4; --on-teal: #04201f; --wash: rgb(95 208 207 / .08);
+  --note: #ffc652; --alarm: #ff8f80; --warn: #ffc652;
+  --code: #0a1116; --code-ink: #d7e4e4; --c-comment: #9bb0b7; --c-string: #ffd58a; --c-key: #7fdcda; --c-name: #b9c8ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.day) {
+    --rust: #ff986e; color-scheme: dark;
+    --paper: #0d2231; --sheet: #142e3f; --ink: #e6efee; --soft: #9db0b5; --rule: #254052; --edge: #3d5869;
+    --teal: #5fd0cf; --teal-deep: #94e6e4; --on-teal: #04201f; --wash: rgb(95 208 207 / .08);
+    --note: #ffc652; --alarm: #ff8f80; --warn: #ffc652;
+    --code: #142e3f; --code-ink: #d7e4e4; --c-comment: #9bb0b7; --c-string: #ffd58a; --c-key: #7fdcda; --c-name: #b9c8ff;
+  }
+}
+* { box-sizing: border-box; margin: 0 }
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; background: var(--paper) }
+body { background: var(--paper); color: var(--ink); font: 420 1.0625rem/1.6 var(--font); overflow-wrap: break-word; -webkit-font-smoothing: antialiased }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important } }
+h1, h2, h3, h4 { text-wrap: balance; font-weight: 660; line-height: 1.12; letter-spacing: -.036em }
+a { color: var(--teal); text-underline-offset: .2em; text-decoration-thickness: .06em }
+a:hover { color: var(--teal-deep) }
+:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 3px; border-radius: 4px }
+p, li { text-wrap: pretty }
+button { font: inherit; color: inherit; cursor: pointer }
+code, pre, kbd { font-family: var(--mono); font-size: .94em }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums }
+th { text-align: left; font-weight: 600 }
+[hidden] { display: none !important }
+.wrap { width: min(var(--wide), 100% - 2 * var(--side)); margin-inline: auto }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.skip { position: fixed; left: 1rem; top: -5rem; background: var(--ink); color: var(--paper); padding: .7rem 1.1rem; border-radius: 10px; z-index: 50 }
+.skip:focus { top: 1rem; color: var(--paper) }
+.fine { font-size: .9375rem; line-height: 1.5; color: var(--soft) }
+
+/* ---- Buttons ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .62em; min-height: 3.35rem; padding: .72rem 1.45rem; border: 1px solid var(--edge); border-radius: 99rem; background: none; color: var(--ink); font-weight: 650; font-size: 1.02rem; letter-spacing: -.018em; line-height: 1.2; text-decoration: none; transition: background .16s, border-color .16s, transform .16s }
+.btn:hover { border-color: var(--soft); color: var(--ink); background: var(--wash) }
+.btn:active { transform: scale(.98) }
+.btn.main { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+.btn.main:hover { background: color-mix(in srgb, var(--ink) 86%, var(--teal)) }
+.btn svg { width: 1.18em; height: 1.18em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+/* ---- Top of every page ---- */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); border-bottom: 1px solid var(--rule) }
+.top > .wrap { display: flex; align-items: center; gap: 1.75rem; min-height: 4rem }
+.home { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.75rem; margin-right: auto; font-weight: 740; font-size: 1.27rem; letter-spacing: -.052em; color: var(--ink); text-decoration: none; white-space: nowrap }
+.home:hover { color: var(--ink) }
+.home svg { width: 2.1rem; height: 2.1rem; flex: none }
+.links { display: flex; gap: .25rem }
+.links a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border-radius: 10px; color: var(--soft); text-decoration: none; font-size: .97rem; font-weight: 560; letter-spacing: -.012em }
+.links a:hover, .links [aria-current] { color: var(--ink) }
+.links a:hover { background: var(--wash) }
+@media (max-width: 759px) { .home {font-size: 1.12rem;gap: .45rem} .home svg {width: 1.85rem;height: 1.85rem} .top > .wrap { gap: .25rem; min-height: 3.75rem } .links a:not(.keep) { display: none } .links a { padding: 0 .6rem } }
+
+/* ---- Code ---- */
+pre { background: var(--code); color: var(--code-ink); border: 1px solid var(--rule); border-radius: 14px; padding: 1.1rem 1.25rem; overflow-x: auto; line-height: 1.6; tab-size: 4; font-size: .9063rem; scrollbar-width: thin }
+pre code { font-size: inherit; background: none; padding: 0; border: 0 }
+.c { color: var(--c-comment) } .s { color: var(--c-string) } .k { color: var(--c-key) } .n { color: var(--c-name) }
+.sample { position: relative }
+.copy { position: absolute; right: .55rem; top: .55rem; min-height: 2.1rem; padding: .3rem .7rem; border: 1px solid var(--rule); border-radius: 9px; background: var(--code); color: var(--soft); font-size: .875rem; transition: color .16s, border-color .16s }
+.copy:hover { color: var(--ink); border-color: var(--edge) }
+
+/* ---- Bottom of every page ---- */
+footer { margin-top: clamp(5rem, 4rem + 5vw, 9rem); padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--rule); color: var(--soft); font-size: .9688rem }
+footer .wrap { display: grid; gap: 2rem 4rem }
+footer p { max-width: 34rem }
+footer p + p { margin-top: .5rem }
+footer ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem }
+footer li a { display: inline-flex; align-items: center; min-height: 2.5rem; color: var(--soft); text-decoration: none }
+footer li a:hover { color: var(--ink); text-decoration: underline }
+@media (min-width: 900px) { footer .wrap { grid-template-columns: 1fr auto } }
+
+/* ---- A page that does not exist ---- */
+.lost { min-height: 70svh; display: grid; align-content: center; justify-items: start; gap: 1.25rem; padding-block: 4rem }
+.lost svg { width: min(100%, 26rem) } .lost svg :is(.l, .d) { fill: none; stroke: var(--teal); stroke-width: 2.500; stroke-linecap: round } .lost svg .gap { stroke-dasharray: 2 9; opacity: .5 } .lost svg .off { stroke: var(--soft); opacity: .6 } .lost svg .m { fill: var(--amber, #ffc652) } .lost .go { display: flex; flex-wrap: wrap; gap: .75rem }
+.lost h1 { font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.4rem) }
+.lost p { font-size: 1.1875rem; color: var(--soft); max-width: 34rem }
+@media (max-width: 359px) { .top .home { gap: .45rem; font-size: 1rem } .top .home svg { width: 1.35rem } .top .links { gap: 0 } .top .links a { padding-inline: .45rem } }
+.lost strong { font: 610 1rem/1.5 var(--mono); color: var(--rust) }
+.lost .go { display: flex; flex-wrap: wrap; gap: .75rem }
+
+/* Native Watch screens on the app page and in the setup guide. */
+.watch-screens { display: flex; align-items: center; justify-content: center; gap: clamp(1.5rem, 4vw, 4rem); padding-inline: .6rem }
+.watch-face { position: relative; display: block; width: min(13.75rem, 45%); min-width: 0; border-radius: 23% / 19%; background: #050707; padding: clamp(3px, .5vw, 7px); box-shadow: 0 0 0 2px #39444a, 0 0 0 4px #111b22, 0 12px 26px -11px #10273966 }
+.watch-face::after { content: ""; position: absolute; left: calc(100% + 4px); top: 25%; width: 2.6%; height: 15%; background: #303d46; border-radius: 0 3px 3px 0 }
+.watch-face img { display: block; width: 100%; height: auto; border-radius: 21% / 17% }

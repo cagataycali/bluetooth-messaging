@@ -1,0 +1,103 @@
+/* Shared by examples/plain and examples/react. Teal is for devices and connections, yellow only for messages. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("../fonts/atkinson-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f2f6f3, #05090d); --sheet: light-dark(#fff, #0d161c); --line: light-dark(#cbd8d2, #24343b);
+  --ink: light-dark(#10272b, #eef5f4); --soft: light-dark(#48605f, #9fb5b6);
+  --teal: light-dark(#0f6b73, #5fd0cf); --on-teal: light-dark(#fff, #05090d); --yellow: #ffc652; --on-yellow: #1d1703;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 "Atkinson Hyperlegible Next", system-ui, sans-serif; }
+h1 { font-size: clamp(2rem, 1.5rem + 2.4vw, 2.75rem); line-height: 1.08; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+input, button { font: inherit; color: inherit; }
+button, .attach { min-height: 2.75rem; padding: .5rem 1.1rem; border: 1px solid var(--teal); border-radius: .75rem; background: var(--teal); color: var(--on-teal); font-weight: 600; cursor: pointer; }
+button:hover, .attach:hover { filter: brightness(1.1); }
+button:disabled { opacity: .45; cursor: default; filter: none; }
+button.quiet, .attach { background: none; color: var(--teal); }
+button:disabled + .quiet { background: var(--teal); color: var(--on-teal); } /* no Bluetooth here: then this is the way to go */
+.links { display: flex; align-items: center; gap: 1.25rem; color: var(--soft); }
+.links button:not(dialog *) { border: 0; padding-inline: 0; background: none; color: inherit; font-weight: 400; text-decoration: underline; text-underline-offset: .2em; }
+input:not([type=radio]) { width: 100%; min-height: 2.75rem; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--sheet); }
+::placeholder { color: var(--soft); opacity: 1; }
+.lead, .status, small { color: var(--soft); }
+small { font-size: .875rem; }
+
+/* ---- Before the first connection: one column in the middle ---- */
+.app { min-height: 100dvh; max-width: 33rem; margin-inline: auto; padding: 1.5rem 1.25rem; display: grid; align-content: center; }
+header { position: relative; display: grid; gap: 1.1rem; }
+/* A message on its way through four devices. */
+.app:not(.on) header::before, .app:not(.on) header::after { content: ""; height: 1rem; border-radius: 1rem; }
+.app:not(.on) header::before { width: 13rem; margin-bottom: .5rem; background: radial-gradient(circle at .5rem 50%, var(--teal) .45rem, transparent .5rem) 0 0 / 4rem 100%, linear-gradient(var(--teal), var(--teal)) 0 50% / 100% 2px no-repeat; }
+.app:not(.on) header::after { position: absolute; width: 1rem; background: var(--yellow); box-shadow: 0 0 0 .2rem var(--paper); animation: travel 5s ease-in-out infinite; }
+@keyframes travel { 0%, 8% { translate: 0; } 25%, 33% { translate: 4rem; } 50%, 58% { translate: 8rem; } 75%, 100% { translate: 12rem; } }
+@media (prefers-reduced-motion: reduce) { .app:not(.on) header::after { animation: none; translate: 4rem; } }
+.lead { font-size: 1.1875rem; max-width: 30ch; }
+.name { display: grid; gap: .3rem; font-weight: 600; }
+.name input { font-weight: 400; }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+.buttons button { flex: 1 1 13rem; }
+.people, .chat { display: none; }
+
+/* ---- Connected: people and messages fill the window ---- */
+.app.on { height: 100dvh; max-width: none; padding: 0; align-content: stretch; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+.on header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .75rem; padding: .5rem 1rem 0; }
+.on h1 { flex: 1; font-size: 1.1875rem; letter-spacing: -.01em; white-space: nowrap; }
+.on .links { order: 1; font-size: .875rem; }
+.on .status { order: 2; flex: 1 1 8rem; font-size: .9375rem; }
+.on .buttons { order: 3; }
+.on .lead, .on .name, .on .buttons .quiet, .on .links a { display: none; }
+.on .people { display: flex; gap: .5rem; min-width: 0; overflow-x: auto; padding: .5rem 1rem .75rem; border: 0; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+legend { display: none; }
+.people label { position: relative; display: grid; align-content: center; flex: none; min-height: 3.5rem; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: .75rem; line-height: 1.3; font-weight: 600; cursor: pointer; }
+.people label:has(:checked) { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+.people label:has(:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+.people input { position: absolute; opacity: 0; pointer-events: none; }
+.people small { display: flex; align-items: center; gap: .45rem; font-weight: 400; white-space: nowrap; }
+/* The way to a person: one dot for every device in between, and one for the person. */
+.way { --step: .8rem; --dot: .5rem; width: calc(var(--hops) * var(--step) + var(--dot)); height: var(--dot); background: radial-gradient(circle at calc(var(--dot) / 2) 50%, var(--teal) calc(var(--dot) / 2 - .03rem), transparent calc(var(--dot) / 2)) 0 0 / var(--step) 100%, linear-gradient(var(--teal), var(--teal)) 0 50% / 100% 1px no-repeat; }
+
+.on .chat { display: flex; flex-direction: column; min-height: 0; }
+.log { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 1rem; list-style: none; display: flex; flex-direction: column; gap: .9rem; }
+.log > :first-child { margin-top: auto; } /* the first messages are at the bottom, next to the text field */
+.log li, .log img { scroll-margin-bottom: 2.5rem; }
+.log li { max-width: min(85%, 32rem); align-self: flex-start; display: grid; gap: .2rem; justify-items: start; }
+.log li.mine { align-self: flex-end; justify-items: end; }
+.log p { padding: .55rem .9rem; border-radius: 1rem 1rem 1rem .25rem; overflow-wrap: anywhere; background: color-mix(in srgb, var(--yellow) 16%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--yellow) 55%, var(--sheet)); }
+.log .mine p { border-radius: 1rem 1rem .25rem 1rem; background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
+.log p:has(img) { padding: .3rem; }
+.log img { display: block; max-width: 100%; max-height: 18rem; border-radius: .7rem .7rem .1rem .7rem; }
+/* What to do while nothing was said yet. Large in an empty room, small below the messages of others. */
+.hint { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .75rem 1rem; }
+.hint h2, .hint .way { display: none; }
+.hint p { flex: 1 0 100%; color: var(--soft); overflow-wrap: anywhere; white-space: pre-line; }
+.log:empty { flex: none; padding: 0; }
+.log:empty + .hint { flex: 1; align-content: center; justify-content: center; text-align: center; overflow-y: auto; }
+.log:empty + .hint h2 { display: block; flex: 1 0 100%; font-size: 1.625rem; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+.log:empty + .hint .way { --step: 4rem; --dot: 1rem; display: block; flex: none; margin: 0 calc(50% - (var(--hops) * var(--step) + var(--dot)) / 2) .5rem; }
+.log:empty + .hint p { margin: 0 max(0px, 50% - 12rem) .5rem; font-size: 1.125rem; text-wrap: balance; }
+.write { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
+.attach { position: relative; display: grid; place-items: center; }
+.attach:has(:disabled) { opacity: .45; cursor: default; filter: none; }
+.attach:has(:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+.attach input { position: absolute; width: 1px !important; min-height: 0 !important; height: 1px; opacity: 0; }
+
+@media (min-width: 52rem) {
+  .app.on { grid-template: auto minmax(0, 1fr) / 19rem minmax(0, 1fr); }
+  .on header { display: grid; padding: 1.75rem 1.5rem 0; gap: .9rem; }
+  .on header > * { order: 0 !important; }
+  .on h1 { font-size: 1.4rem; }
+  .on .name { display: grid; }
+  .on .links a { display: inline; }
+  .on .people { flex-direction: column; overflow: auto; padding: 1.25rem 1.5rem; border-bottom: 0; }
+  .on .chat { grid-area: 1 / 2 / -1 / 2; border-left: 1px solid var(--line); background: var(--sheet); }
+  .log:not(:empty), .hint, .write { padding-inline: max(1.5rem, 50% - 22rem); background: none; }
+}
+
+/* ---- The code of the page ---- */
+dialog { width: min(60rem, 100% - 2rem); max-height: 90dvh; margin: auto; padding: 0; font-size: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--sheet); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / .6); }
+dialog form { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--line); background: inherit; font-weight: 600; }
+dialog pre { padding: 1rem; overflow-x: auto; font: .875rem/1.55 ui-monospace, Menlo, Consolas, monospace; tab-size: 2; }

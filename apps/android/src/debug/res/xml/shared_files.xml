@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="attachments" path="Attachments/" />
+    <!-- The demo keeps its files in cache/demo-<time>. -->
+    <cache-path name="demo" path="." />
+</paths>

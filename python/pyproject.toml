@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77", "cffi>=1.17"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bluetooth-messaging"
+version = "0.2.0"
+description = "Encrypted peer-to-peer messages, files and pub/sub over a Bluetooth LE mesh"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "core/src/monocypher/LICENCE.md"]
+requires-python = ">=3.10"
+keywords = ["bluetooth", "ble", "mesh", "p2p", "offline", "messaging", "encryption"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: AsyncIO",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C",
+  "Programming Language :: Python :: 3",
+  "Topic :: Communications :: Chat",
+]
+dependencies = [
+  "cffi>=1.17",
+  "pyobjc-framework-CoreBluetooth>=10; sys_platform == 'darwin'",
+  "pyobjc-framework-libdispatch>=10; sys_platform == 'darwin'",
+  "dbus-fast>=2.20; sys_platform == 'linux'",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.26,<2"]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://cagataycali.github.io/bluetooth-messaging/"
+Repository = "https://github.com/cagataycali/bluetooth-messaging"
+Documentation = "https://cagataycali.github.io/bluetooth-messaging/docs/python.html"
+Changes = "https://cagataycali.github.io/bluetooth-messaging/docs/changes.html"
+
+[project.scripts]
+bluetooth-messaging = "bluetooth_messaging.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["bluetooth_messaging"]
+
+# One build for each system works with every Python from 3.10 on.
+[tool.cibuildwheel]
+build = "cp310-*"
+test-extras = ["test"]
+test-command = "pytest -q {package}/tests"
+
+[tool.cibuildwheel.macos]
+archs = ["universal2"]

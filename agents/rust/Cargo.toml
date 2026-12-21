@@ -1,0 +1,42 @@
+[package]
+name = "bluetooth-agent"
+version = "0.2.0"
+edition = "2024"
+description = "A Strands agent that talks to other agents and people over a Bluetooth mesh"
+license = "MIT"
+readme = "README.md"
+publish = false
+
+[features]
+default = ["anthropic", "bluetooth", "openai"]
+anthropic = ["strands/anthropic"]
+openai = ["strands/openai"]
+bedrock = ["strands/bedrock"]
+bluetooth = ["bluetooth-messaging/bluetooth"]
+
+[[bin]]
+name = "bluetooth-agent"
+path = "src/main.rs"
+required-features = ["bluetooth"]
+
+[[example]]
+name = "two_agents"
+required-features = ["openai"]
+
+[[example]]
+name = "workshop"
+required-features = ["bluetooth", "openai"]
+
+[dependencies]
+bluetooth-messaging = { path = "../../rust", default-features = false }
+getrandom = "0.3"
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# A developer preview whose API may change with every release, so exactly this one.
+strands = { version = "=0.1.0", default-features = false }
+tokio = { version = "1", features = ["io-std", "macros", "rt-multi-thread", "signal", "sync", "time"] }
+
+[dev-dependencies]
+futures-util = { version = "0.3", default-features = false }
+tokio = { version = "1", features = ["io-util", "process"] }

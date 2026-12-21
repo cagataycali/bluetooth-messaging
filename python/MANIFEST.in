@@ -1,0 +1,3 @@
+include build_core.py
+recursive-include core/include *.h
+recursive-include core/src *.c *.h LICENCE.md

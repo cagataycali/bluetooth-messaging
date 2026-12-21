@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Bluetooth Messaging</title>
+<meta name="description" content="{{description}}">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fffcf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d2231" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{title}} · Bluetooth Messaging">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://cagataycali.github.io/bluetooth-messaging/preview.jpg">
+<link rel="icon" href="{{up}}favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{{up}}fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{up}}style.css">
+{{styles}}<link rel="stylesheet" href="{{up}}docs.css">
+<script type="module" src="{{up}}docs.js"></script>
+</head>
+<body class="{{kind}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="home" href="{{up}}">{{logo}}Bluetooth Messaging</a>
+  <button type="button" class="find needs-js" data-find hidden aria-label="Search the docs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><span>Search the docs</span><kbd>/</kbd></button>
+  <nav class="links" aria-label="Main"><a href="{{up}}">Home</a><a class="keep" href="{{up}}docs/"{{here}}>Docs</a></nav>
+</div></header>
+<div class="strip"><div class="wrap">
+  <button type="button" popovertarget="pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>All guides</button>
+  {{tocbutton}}
+</div></div>
+<div class="shell wrap">
+  <nav id="pages" popover aria-label="Documents">{{pages}}</nav>
+  <main id="main">{{body}}
+{{next}}</main>
+  {{toc}}
+</div>
+<dialog class="search" aria-label="Search the docs">
+  <form method="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false" aria-controls="hits" maxlength="128"><button>Close</button></form>
+  <p id="search-status" class="fine" role="status"></p>
+  <ol id="hits"></ol>
+</dialog>
+<footer><div class="wrap">
+  <div>
+    <p>Bluetooth Messaging · v{{version}} · MIT license</p>
+    <p><a href="https://github.com/cagataycali/bluetooth-messaging">GitHub</a> · <a href="{{up}}docs/contributing.html">Contributing</a></p>
+  </div>
+  <ul><li><a href="{{up}}">Home</a></li><li><a href="{{up}}docs/">All guides</a></li></ul>
+</div></footer>
+</body>
+</html>

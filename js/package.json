@@ -1,0 +1,61 @@
+{
+  "name": "bluetooth-messaging",
+  "version": "0.2.0",
+  "description": "Encrypted peer-to-peer messages, files and pub/sub over a Bluetooth LE mesh, for browsers and Node",
+  "license": "MIT",
+  "homepage": "https://cagataycali.github.io/bluetooth-messaging/docs/web.html",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cagataycali/bluetooth-messaging.git",
+    "directory": "js"
+  },
+  "keywords": [
+    "bluetooth",
+    "ble",
+    "web-bluetooth",
+    "mesh",
+    "p2p",
+    "offline",
+    "messaging",
+    "encryption",
+    "noise-protocol",
+    "react"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/btm.d.ts",
+      "default": "./dist/btm.mjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.mjs"
+    },
+    "./btm.js": "./dist/btm.js",
+    "./btm.wasm": "./dist/btm.wasm"
+  },
+  "files": [
+    "dist/btm.js",
+    "dist/btm.mjs",
+    "dist/btm.wasm",
+    "dist/btm.d.ts",
+    "dist/react.mjs",
+    "dist/react.d.ts"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --test test/*.test.mjs"
+  }
+}

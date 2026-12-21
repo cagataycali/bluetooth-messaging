@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security or privacy problem privately
+    url: https://github.com/cagataycali/bluetooth-messaging/blob/main/docs/SECURITY.md#reporting-a-problem
+    about: Follow the private reporting instructions before posting details.
