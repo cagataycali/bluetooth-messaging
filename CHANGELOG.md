@@ -6,18 +6,26 @@
   The download page, the Watch guide and the website link to it in place of the TestFlight beta.
 - The repository now holds the libraries, apps, examples and documents only. The research drafts, simulations and
   lab experiments are no longer part of it.
-- The optional Python [MCP server](docs/MCP.md) connects assistants to private chats and agents.
-  Run `./btm mcp --check` to try it on a simulated mesh. The new `demo` and `doctor` commands also work without a radio.
 - The iOS and Android apps save small attachments before confirming delivery. Swift and Kotlin now
   return a file for every file or media message, including those that fit in a single packet.
   Set `MessengerOptions.storeDataAsFiles` to store small binary data messages on disk as well.
 - Both apps keep the original chat file if it cannot be read, give waiting conversations turns as
   transfer slots open, and match replies to the active call for help.
-- Python cancels outstanding transfers and closes their files on `stop()`. Sending a typed memory
-  view now includes every byte. Node and Kotlin copy queued bytes so the caller can reuse the buffer.
-- Python, Swift and Kotlin loopback connections release both ends when a device stops or a hub is full.
-- Python on Linux no longer sets off a crash of the Bluetooth service `bluetoothd` before version 5.84.
+- Node and Kotlin copy queued bytes so the caller can reuse the buffer.
+- Swift and Kotlin loopback connections release both ends when a device stops or a hub is full.
+
+## Python 0.2.1, 23 December 2026
+
+Only the Python library has this version. It works with 0.2.0 on all other devices.
+
+- **On Linux** it no longer sets off a crash of the Bluetooth service `bluetoothd` before version 5.84.
   [More about it](docs/TROUBLESHOOTING.md#bluetooth-on-linux-stops-for-a-moment).
+- The optional [MCP server](docs/MCP.md) connects assistants to private chats and agents. Install it with
+  `pip install 'bluetooth-messaging[mcp]'` and run `bluetooth-messaging mcp --check` to try it on a simulated mesh.
+  The new `demo` and `doctor` commands also work without a radio.
+- `stop()` cancels outstanding transfers and closes their files.
+- Sending a typed memory view now includes every byte.
+- Loopback connections release both ends when a device stops or a hub is full.
 
 ## 0.2.0, 15 December 2026
 

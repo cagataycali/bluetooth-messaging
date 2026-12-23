@@ -81,8 +81,8 @@ asyncio.run(main())
 
 ## The command line
 
-From a source checkout you can run `./btm demo` without Bluetooth.
-Install the optional MCP server with `venv/bin/pip install './python[mcp]'` from the repository root.
+`venv/bin/bluetooth-messaging demo` works without Bluetooth.
+Install the optional MCP server with `venv/bin/pip install 'bluetooth-messaging[mcp]'`.
 See the [MCP guide](https://cagataycali.github.io/bluetooth-messaging/docs/mcp.html) for client configuration.
 
 The commands below use your regular CLI identity.
@@ -219,7 +219,7 @@ Two programs on one computer need two identities: `Messenger("Robot", identity=I
 | Linux | BlueZ, the usual Bluetooth service, and on many systems membership in the group `bluetooth` |
 
 > [!NOTE]
-> On Linux use a version after 0.2.0. That one could crash the Bluetooth service when a device disconnected, see
+> On Linux use version 0.2.1 or newer. 0.2.0 could crash the Bluetooth service when a device disconnected, see
 > [Troubleshooting](https://cagataycali.github.io/bluetooth-messaging/docs/troubleshooting.html#bluetooth-on-linux-stops-for-a-moment).
 
 ## Options

@@ -115,12 +115,12 @@ at a time and opens all others itself.
 
 ### Bluetooth on Linux stops for a moment
 
-Update the Python library. BlueZ, the Bluetooth service of Linux, has a bug before version 5.84: if a device refuses our
+Update the Python library to version 0.2.1 or newer. BlueZ, the Bluetooth service of Linux, has a bug before version 5.84: if a device refuses our
 subscription to its messages, or leaves before it has confirmed it, `bluetoothd` uses memory that it has already freed
 and crashes about 30 seconds later. The system starts it again by itself, but every Bluetooth connection of the computer
 ends.
 
-Version 0.2.0 of the library could set this off: on our test machine (BlueZ 5.72) it happened six times. The library now
+Version 0.2.0 of the library could set this off: on our test machine (BlueZ 5.72) it happened six times. Since 0.2.1 the library
 subscribes in another way (`StartNotify` instead of `AcquireNotify`) that does not have this bug. Other programs can
 still set it off until you have BlueZ 5.84 or newer. `bluetoothctl --version` shows yours.
 

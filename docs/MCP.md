@@ -24,12 +24,11 @@ scripted answer. The demo uses temporary identities. It doesn't open the radio o
 
 ### Install with pip instead
 
-Use Python 3.10 or later. These commands install the optional MCP dependencies from your checkout.
-The server is new on the main branch. Use the local package until a release includes it.
+Use Python 3.10 or later and version 0.2.1 or later of the library. You need no checkout for this.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -e './python[mcp]'
+.venv/bin/python -m pip install 'bluetooth-messaging[mcp]'
 .venv/bin/bluetooth-messaging mcp --check
 ```
 

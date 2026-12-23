@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bluetooth-messaging"
-version = "0.2.0"
+version = "0.2.1"
 description = "Encrypted peer-to-peer messages, files and pub/sub over a Bluetooth LE mesh"
 readme = "README.md"
 license = "MIT"
