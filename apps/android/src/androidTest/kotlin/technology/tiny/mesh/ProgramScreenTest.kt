@@ -416,3 +416,34 @@ class ProgramScreenTest : DisplayTest(displaySize("width", 390f), displaySize("h
         }
     }
 }
+
+/** Large text pushes programs below the first screen even when there are only a few chats. */
+class LargeTextProgramTest : DisplayTest(displaySize("width", 390f), displaySize("height", 844f), scale = 2f, font = 2f) {
+    private val local = LoopbackTransport()
+    override fun people() = AppModel(context, local).also { it.rename("Demo") }
+
+    @Test fun jumpFromAShortInbox() = onDisplay {
+        val air = LoopbackTransport()
+        Messenger(Identity.random(), "Tin", air).use { host ->
+            main { model.start() }
+            host.start()
+            LoopbackTransport.connect(local, air)
+            until("in reach") { host.localId in model.peers }
+            val info = """{"v":1,"name":"Tin Station","does":"Simulated answers"}"""
+            host.publish(info.encodeToByteArray(), "agents/" + host.localId)
+            until("program announcement") { model.programs.available[host.localId]?.name == "Tin Station" }
+            until("a way to the programs") { nodes().any { "1 program" in it.words() } }
+            assertVisibleButton("1 program")
+            onePicture("program-jump-large-text")
+            press("1 program")
+            until("program in view after jumping") {
+                nodes().any { "Tin Station" in it.words() && it.boundsInRoot.height >= it.size.height - 1 }
+            }
+            main {
+                assertEquals(listOf<Screen>(Screen.Chats), model.stack.toList())
+                assertNull(model.programs.exchanges[host.localId])
+                assertFalse(model.programs.sharing.allows(host.localId, model.programs.available.getValue(host.localId)))
+            }
+        }
+    }
+}

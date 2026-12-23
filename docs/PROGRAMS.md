@@ -63,9 +63,9 @@ the share screen ends the session. To try the exchange on one phone, choose
    program through a trusted channel. On iPhone, find it in **You and the mesh**.
    The operator must allow your phone to ask questions.
 2. Leave Mesh open while the program starts. On the chats screen, choose the
-   program under **Programs**. With a longer chat list, tap the program count
-   on the **Bluetooth mesh** card to jump down to that section. This leaves
-   your chats in place and shares nothing with the program.
+   program under **Programs**. With a longer chat list or large text, tap the
+   program count on the **Bluetooth mesh** card to jump down to that section.
+   This leaves your chats in place and shares nothing with the program.
 
    A new device can appear as a person for a few seconds before its
    announcement arrives. If you opened its personal chat,

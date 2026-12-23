@@ -156,7 +156,9 @@ fun ChatsScreen() {
                 ActiveCall()
                 BluetoothWarning()
                 if (!searching && !unavailable) {
-                    ReachSummary(if (chats.size >= 3) programs.size else 0) {
+                    // Large text can push the programs off the first screen with fewer chats.
+                    val below = chats.size >= 3 || LocalDensity.current.fontScale >= 1.5f
+                    ReachSummary(if (below) programs.size else 0) {
                         // One top item, then the chats, then the Programs heading.
                         scope.launch { list.animateScrollToItem(1 + chats.size) }
                     }
