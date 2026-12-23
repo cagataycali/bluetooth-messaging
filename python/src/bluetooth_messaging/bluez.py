@@ -3,6 +3,10 @@
 BlueZ cannot address a notification to one of several subscribed centrals, so this end accepts
 one incoming connection at a time. It announces that it "dials": when a peer connects to us and
 we can also connect to it, our own connection is kept and the incoming slot becomes free again.
+
+Notifications of a peer come through StartNotify, never AcquireNotify: if the peer refuses the
+subscription, or leaves before it is confirmed, AcquireNotify makes bluetoothd before 5.84 use
+freed memory and crash about 30 seconds later.
 """
 from __future__ import annotations
 
@@ -108,7 +112,10 @@ class _Advertisement(ServiceInterface):
 
 class Outbound:
     def __init__(self, path):
-        self.path, self.link, self.wfd, self.nfd, self.waiting, self.since = path, None, None, None, False, 0.0
+        self.path, self.link, self.wfd, self.waiting, self.since = path, None, None, False, 0.0
+        self.tx = None  # the peer's characteristic that notifies us, once we asked for it
+        self.early: list[bytes] = []  # what it sent before its link was up
+        self.ended = False  # it disconnected before its link was up
 
 
 class BlueZTransport:
@@ -191,6 +198,7 @@ class BlueZTransport:
         if not self.bus:
             return
         for o in list(self.outbound.values()):
+            o.tx = None  # ends with the connection, below
             self._release(o)
             try:
                 await self._call(o.path, DEVICE, "Disconnect", timeout=5)
@@ -261,13 +269,18 @@ class BlueZTransport:
             self.devices.pop(m.body[0], None)
         elif m.member == "PropertiesChanged" and m.body[0] == DEVICE:
             self._device(m.path, m.body[1])
+        elif m.member == "PropertiesChanged" and m.body[0] == CHAR and "Value" in m.body[1]:
+            self._notified(m.path, bytes(m.body[1]["Value"].value))
 
     def _device(self, path, changed):
         d = self.devices.setdefault(path, {})
         d.update({k: v.value for k, v in changed.items()})
         if "Connected" in changed and not changed["Connected"].value:
-            if path in self.outbound and self.outbound[path].link is not None:
-                self._drop(path, False)
+            if path in self.outbound:
+                if self.outbound[path].link is not None:
+                    self._drop(path, False)
+                else:
+                    self.outbound[path].ended = True
             if path == self.in_device:
                 self.unsubscribed()
         if "RSSI" in changed or "UUIDs" in changed:
@@ -293,6 +306,7 @@ class BlueZTransport:
             try:
                 await self._discover(False)  # many controllers cannot scan and connect at once
                 await self._call(o.path, DEVICE, "Connect")
+                o.ended = False
                 for _ in range(100):
                     r = await self._call(o.path, PROPS, "Get", "ss", [DEVICE, "ServicesResolved"])
                     if r.body[0].value:
@@ -303,17 +317,20 @@ class BlueZTransport:
                     raise BlueZError("the device does not offer the messaging service")
                 w = await self._call(chars[RX_UUID], CHAR, "AcquireWrite", "a{sv}", [{}])
                 o.wfd, mtu = w.unix_fds[w.body[0]], w.body[1]
-                r = await self._call(chars[TX_UUID], CHAR, "AcquireNotify", "a{sv}", [{}])
-                o.nfd = r.unix_fds[r.body[0]]
-                for fd in (o.wfd, o.nfd):
-                    os.set_blocking(fd, False)
+                os.set_blocking(o.wfd, False)
                 with socket.socket(fileno=os.dup(o.wfd)) as s:  # a short queue keeps latency low
                     s.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 8192)
+                o.tx = chars[TX_UUID]
+                await self._call(o.tx, CHAR, "StartNotify")
+                if o.ended:
+                    raise BlueZError("the connection ended")
                 o.link = self.host.link_up(initiator=True, mtu=min(mtu - 3, 512))
                 if o.link is None:
                     raise BlueZError("too many links")
-                self.loop.add_reader(o.nfd, self._readable, o)
                 self.failures[o.path] = 0
+                for data in o.early:
+                    self.host.received(o.link, data)
+                o.early.clear()
             except (BlueZError, TimeoutError, asyncio.TimeoutError) as e:
                 log.info("could not connect to %s: %s", o.path, e or "timeout")
                 self._drop(o.path, True)
@@ -325,29 +342,29 @@ class BlueZTransport:
             finally:
                 await self._discover(True)
 
-    def _readable(self, o):
-        for _ in range(16):
-            try:
-                data = os.read(o.nfd, 512)
-            except BlockingIOError:
-                return
-            except OSError:
-                data = b""
-            if not data:
-                self._drop(o.path, False)
-                return
-            self.traffic += 1
+    def _notified(self, path, data):
+        o = next((o for o in self.outbound.values() if o.tx == path), None)
+        if not o:
+            return
+        self.traffic += 1
+        if o.link is None:
+            o.early.append(data)
+        else:
             self.host.received(o.link, data)
-            if o.nfd is None:
-                return
 
     def _release(self, o):
-        for fd in (o.wfd, o.nfd):
-            if fd is not None:
-                self.loop.remove_reader(fd)
-                self.loop.remove_writer(fd)
-                os.close(fd)
-        o.wfd = o.nfd = None
+        if o.wfd is not None:
+            self.loop.remove_writer(o.wfd)
+            os.close(o.wfd)
+        if o.tx:  # the connection may go on in the other direction
+            self._spawn(self._unsubscribe(o.tx))
+        o.wfd = o.tx = None
+
+    async def _unsubscribe(self, tx):
+        try:
+            await self._call(tx, CHAR, "StopNotify", timeout=5)
+        except (BlueZError, TimeoutError, asyncio.TimeoutError):
+            pass  # it ended with the connection
 
     def _drop(self, path, failed):
         o = self.outbound.pop(path, None)

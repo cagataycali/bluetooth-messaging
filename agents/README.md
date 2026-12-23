@@ -77,8 +77,7 @@ release 0.2 does not understand 0.1. Then:
 
 Without the last argument the agent stays, and you type requests to it. Both terminals show what arrives and what is
 answered. On a Mac, allow Bluetooth for your terminal when the system asks. When nothing happens, see
-[Troubleshooting](../docs/TROUBLESHOOTING.md). On Linux read there first [what happened to our test
-computer](../docs/TROUBLESHOOTING.md#bluetooth-on-linux-stops-for-a-moment).
+[Troubleshooting](../docs/TROUBLESHOOTING.md).
 
 `--model bedrock`, the default of the SDK, uses Amazon Bedrock with your AWS credentials and needs internet.
 

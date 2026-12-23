@@ -16,6 +16,8 @@
 - Python cancels outstanding transfers and closes their files on `stop()`. Sending a typed memory
   view now includes every byte. Node and Kotlin copy queued bytes so the caller can reuse the buffer.
 - Python, Swift and Kotlin loopback connections release both ends when a device stops or a hub is full.
+- Python on Linux no longer sets off a crash of the Bluetooth service `bluetoothd` before version 5.84.
+  [More about it](docs/TROUBLESHOOTING.md#bluetooth-on-linux-stops-for-a-moment).
 
 ## 0.2.0, 15 December 2026
 

@@ -252,8 +252,6 @@ check. It sent the question once in each test.
 
 - Battery use, long distances, real crowds and days of operation have not been measured.
 - On a radio, no more than three of our devices have worked together.
-- On our Linux test machine the system's Bluetooth service crashed six times, see
-  [Troubleshooting](TROUBLESHOOTING.md#bluetooth-on-linux-stops-for-a-moment).
 - The encryption has been checked against public test vectors. Nobody has audited the code.
 
 **You can help** with a test on devices that are missing above. See [how to report a device test](../CONTRIBUTING.md#report-a-device-test).

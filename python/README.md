@@ -218,10 +218,9 @@ Two programs on one computer need two identities: `Messenger("Robot", identity=I
 | macOS | allow Bluetooth for your terminal: System Settings, Privacy & Security, Bluetooth |
 | Linux | BlueZ, the usual Bluetooth service, and on many systems membership in the group `bluetooth` |
 
-> [!WARNING]
-> On our Linux test machine the system's Bluetooth service crashed six times after a phone had disconnected. Read
-> [Troubleshooting](https://cagataycali.github.io/bluetooth-messaging/docs/troubleshooting.html#bluetooth-on-linux-stops-for-a-moment) before you use a machine whose
-> Bluetooth you depend on.
+> [!NOTE]
+> On Linux use a version after 0.2.0. That one could crash the Bluetooth service when a device disconnected, see
+> [Troubleshooting](https://cagataycali.github.io/bluetooth-messaging/docs/troubleshooting.html#bluetooth-on-linux-stops-for-a-moment).
 
 ## Options
 
